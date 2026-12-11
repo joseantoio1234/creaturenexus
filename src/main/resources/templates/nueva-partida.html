@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nueva partida · Creature Nexus</title>
+  <link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+  <div th:replace="~{fragments/comunes :: cabecera('jugar')}"></div>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1>Nueva partida</h1>
+          <p>Escribe tu alias, selecciona uno de tus mazos y decide si quieres jugar 3, 5 o 7 rondas. El ordenador seleccionará uno de sus tres mazos al azar.</p>
+        </div>
+      </div>
+
+      <div class="aviso aviso-exito" role="status" th:if="${mensaje}">
+        <strong th:text="${mensaje}">Mensaje</strong>
+      </div>
+      <div class="aviso aviso-exito" role="status" th:if="${hayPartida}">
+        <strong>Tienes una partida a medias.</strong>
+        <p><a th:href="@{/partida/combate}">Continuar la partida</a> o empieza una nueva (la anterior se descartará).</p>
+      </div>
+
+      <div class="formulario-con-lateral">
+        <section class="tablero" aria-label="Datos de la partida">
+
+          <form th:if="${!#lists.isEmpty(mazos)}" th:action="@{/partida/nueva}" th:object="${partidaForm}"
+                method="post" novalidate>
+
+            <div class="aviso aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">
+              <strong>No se ha podido iniciar la partida</strong>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="alias">Tu alias</label>
+              <input class="campo" type="text" th:field="*{alias}" maxlength="30"
+              th:classappend="${#fields.hasErrors('alias')} ? 'es-invalido'">
+              <p class="ayuda">Aparecerá en el resultado y en el historial.</p>
+              <p class="error-campo" th:if="${#fields.hasErrors('alias')}" th:errors="*{alias}">Error</p>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="mazoId">Tu mazo</label>
+              <select class="campo" th:field="*{mazoId}"
+                      th:classappend="${#fields.hasErrors('mazoId')} ? 'es-invalido'">
+                <option value="">Selecciona uno de tus mazos</option>
+                <option th:each="m : ${mazos}" th:value="${m.id}" th:text="${m.nombre}">Mi mazo</option>
+              </select>
+              <p class="ayuda">Solo aparecen tus mazos personales.</p>
+              <p class="error-campo" th:if="${#fields.hasErrors('mazoId')}" th:errors="*{mazoId}">Error</p>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="rondas">Tipo de partida</label>
+              <select class="campo" th:field="*{rondas}"
+                      th:classappend="${#fields.hasErrors('rondas')} ? 'es-invalido'">
+                <option value="3">Partida corta · 3 rondas</option>
+                <option value="5">Partida normal · 5 rondas</option>
+                <option value="7">Partida larga · 7 rondas</option>
+              </select>
+              <p class="error-campo" th:if="${#fields.hasErrors('rondas')}" th:errors="*{rondas}">Error</p>
+            </div>
+
+            <div class="form-acciones">
+              <a class="boton" th:href="@{/mazos}">Ver mis mazos</a>
+              <button class="boton boton-principal" type="submit">¡A jugar!</button>
+            </div>
+          </form>
+
+          <div class="estado-vacio" th:if="${#lists.isEmpty(mazos)}">
+            <h3>Necesitas un mazo para jugar</h3>
+            <p>Crea un mazo de ocho cartas y vuelve aquí.</p>
+            <a class="boton boton-principal" th:href="@{/mazos/nuevo}">Nuevo mazo</a>
+          </div>
+        </section>
+
+        <aside class="tablero lateral">
+          <h2>Cómo se juega</h2>
+          <ol class="pasos">
+            <li><strong>Recibes tres cartas</strong>Se reparten al azar desde tu mazo.</li>
+            <li><strong>Eliges una por ronda</strong>El ordenador saca otra al azar sin repetir.</li>
+            <li><strong>Se resuelve el enfrentamiento</strong>Cuentan el ataque, la defensa y el elemento. <a th:href="@{/reglas}">Ver reglas</a>.</li>
+            <li><strong>Repites el turno</strong>Tu carta jugada se descarta y recibes otra si quedan.</li>
+            <li><strong>Termina la partida</strong>Gana quien gane más rondas. Puede haber empate.</li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

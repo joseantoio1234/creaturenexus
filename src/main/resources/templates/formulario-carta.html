@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="|${titulo} · Creature Nexus|">Nueva criatura · Creature Nexus</title>
+<link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+<a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+<div th:replace="~{fragments/comunes :: cabecera('cartas')}"></div>
+
+<main id="contenido">
+    <div class="contenedor">
+    <div class="encabezado">
+        <div>
+        <ol class="migas">
+            <li><a th:href="@{/cartas}">Cartas</a></li>
+            <li aria-current="page" th:text="${titulo}">Nueva criatura</li>
+        </ol>
+        <h1 th:text="${titulo}">Nueva criatura</h1>
+        </div>
+    </div>
+
+    <div class="formulario-con-lateral">
+        <section class="tablero" aria-label="Datos de la criatura">
+
+        <form th:action="@{${accion}}" th:object="${cartaForm}" method="post"
+                enctype="multipart/form-data" novalidate>
+
+            <div class="aviso aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">
+            <strong>Revisa los campos marcados</strong>
+            </div>
+
+            <div class="campos-dos">
+            <div class="campo-grupo">
+                <label for="nombre">Nombre</label>
+                <input class="campo" type="text" th:field="*{nombre}" maxlength="50"
+                    th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido'">
+                <p class="ayuda">Debe ser único.</p>
+                <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+            </div>
+            <div class="campo-grupo">
+                <label for="tipoId">Elemento</label>
+                <select class="campo" th:field="*{tipoId}"
+                        th:classappend="${#fields.hasErrors('tipoId')} ? 'es-invalido'">
+                <option value="">Selecciona un elemento</option>
+                <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}">Fuego</option>
+                </select>
+                <p class="error-campo" th:if="${#fields.hasErrors('tipoId')}" th:errors="*{tipoId}">Error</p>
+            </div>
+            </div>
+
+            <div class="campos-dos">
+            <div class="campo-grupo">
+                <label for="ataque">Ataque</label>
+                <input class="campo" type="number" min="1" max="10" step="1" th:field="*{ataque}"
+                    th:classappend="${#fields.hasErrors('ataque')} ? 'es-invalido'">
+                <p class="ayuda">Entre 1 y 10.</p>
+                <p class="error-campo" th:if="${#fields.hasErrors('ataque')}" th:errors="*{ataque}">Error</p>
+            </div>
+            <div class="campo-grupo">
+            <label for="defensa">Defensa</label>
+                <input class="campo" type="number" min="1" max="10" step="1" th:field="*{defensa}"
+                    th:classappend="${#fields.hasErrors('defensa')} ? 'es-invalido'">
+                <p class="ayuda">Entre 1 y 10.</p>
+                <p class="error-campo" th:if="${#fields.hasErrors('defensa')}" th:errors="*{defensa}">Error</p>
+            </div>
+            </div>
+
+            <div class="campo-grupo">
+            <label for="imagenArchivo">Imagen</label>
+            <input class="campo" id="imagenArchivo" name="imagenArchivo" type="file"
+                    accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                    th:classappend="${#fields.hasErrors('imagenArchivo')} ? 'es-invalido'">
+            <p class="ayuda">Opcional (JPG o PNG, máximo 1 MB). Si no subes ninguna al crear, se usará la ilustración del elemento.
+                Al editar, si no subes otra, se conserva la actual.</p>
+            <p class="error-campo" th:if="${#fields.hasErrors('imagenArchivo')}" th:errors="*{imagenArchivo}">Error</p>
+            </div>
+
+            <div class="form-acciones">
+            <a class="boton" th:href="@{/cartas}">Cancelar</a>
+            <button class="boton boton-principal" type="submit">Guardar criatura</button>
+            </div>
+        </form>
+        </section>
+
+        <aside class="tablero lateral">
+        <th:block th:if="${carta != null}">
+            <h2>Carta actual</h2>
+            <div class="vista-previa">
+            <article class="carta" th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}">
+                <span class="carta-coste"><span class="solo-lectores">Coste </span><span th:text="${carta.coste}">17</span></span>
+                <header class="carta-cabecera">
+                <h3 class="carta-nombre" th:text="${carta.nombre}">Nombre</h3>
+                <span class="elemento" th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}"
+                        th:text="${carta.tipo.nombre}">Fuego</span>
+                </header>
+                <div class="carta-imagen">
+                <img th:src="@{${carta.imagen}}" th:alt="${carta.nombre}">
+                </div>
+                <dl class="carta-atributos">
+                <div class="atributo-ataque"><dt>Ataque</dt><dd th:text="${carta.ataque}">9</dd></div>
+                <div class="atributo-defensa"><dt>Defensa</dt><dd th:text="${carta.defensa}">8</dd></div>
+                </dl>
+            </article>
+            </div>
+        </th:block>
+
+        <p class="ayuda">Si no subes una imagen, se asignará una de estas ilustraciones según el elemento:</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px;">
+            <figure style="margin:0;text-align:center;">
+            <img th:src="@{/img/criaturas/imagen-defecto-fuego.webp}" alt="Fuego" style="width:100%;height:auto;">
+            <figcaption>Fuego</figcaption>
+            </figure>
+            <figure style="margin:0;text-align:center;">
+            <img th:src="@{/img/criaturas/imagen-defecto-agua.webp}" alt="Agua" style="width:100%;height:auto;">
+            <figcaption>Agua</figcaption>
+            </figure>
+            <figure style="margin:0;text-align:center;">
+            <img th:src="@{/img/criaturas/imagen-defecto-planta.webp}" alt="Planta" style="width:100%;height:auto;">
+            <figcaption>Planta</figcaption>
+            </figure>
+        </div>
+        <ul>
+            <li>El coste lo calcula el servidor: ataque + defensa.</li>
+            <li>No se pueden modificar cartas que pertenezcan a algún mazo.</li>
+        </ul>
+        </aside>
+    </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

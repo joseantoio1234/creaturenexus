@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+
+<header class="cabecera" th:fragment="cabecera(seccionActiva)">
+    <div class="contenedor cabecera-interior">
+    <a class="marca" th:href="@{/}">
+        <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
+        Creature Nexus
+    </a>
+    <nav class="nav-principal">
+        <a class="nav-enlace" th:href="@{/cartas}"
+        th:classappend="${seccionActiva == 'cartas'} ? 'es-actual'">Cartas</a>
+        <a class="nav-enlace" th:href="@{/mazos}"
+        th:classappend="${seccionActiva == 'mazos'} ? 'es-actual'">Mazos</a>
+        <a class="nav-enlace" th:href="@{/partida/nueva}"
+        th:classappend="${seccionActiva == 'jugar'} ? 'es-actual'">Jugar</a>
+        <a class="nav-enlace" th:href="@{/historial}"
+        th:classappend="${seccionActiva == 'historial'} ? 'es-actual'">Historial</a>
+    </nav>
+    </div>
+</header>
+
+<!-- PIE -->
+<footer class="pie" th:fragment="pie">
+    <div class="contenedor pie-interior">
+    <span>Creature Nexus, edición de aula</span>
+    <a th:href="@{/reglas}">Reglas del juego</a>
+    </div>
+</footer>
+
+</body>
+</html>

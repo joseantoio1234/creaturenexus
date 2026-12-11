@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazos · Creature Nexus</title>
+<link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+<a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+<div th:replace="~{fragments/comunes :: cabecera('mazos')}"></div>
+
+<main id="contenido">
+    <div class="contenedor">
+    <div class="encabezado">
+        <div>
+        <h1>Mazos</h1>
+        <p>Los tres mazos del ordenador y los que hayas creado. Para jugar necesitas al menos un mazo propio.</p>
+        </div>
+        <div class="encabezado-acciones">
+        <a class="boton boton-principal" th:href="@{/mazos/nuevo}">Nuevo mazo</a>
+        </div>
+    </div>
+
+    <div class="aviso aviso-exito" role="status" th:if="${mensaje}">
+        <strong th:text="${mensaje}">Mazo guardado</strong>
+    </div>
+    <div class="aviso aviso-error" role="alert" th:if="${error}">
+        <strong>Operación no permitida</strong>
+        <p th:text="${error}">Texto del error.</p>
+    </div>
+
+    <ul class="reglas-mesa" aria-label="Reglas de construcción">
+        <li><strong>8</strong>cartas distintas</li>
+        <li><strong>100</strong>puntos como máximo</li>
+        <li><strong>2+</strong>cartas de cada elemento</li>
+    </ul>
+
+    <section class="seccion">
+        <div class="seccion-titulo">
+        <h2>Tus mazos</h2>
+        </div>
+        <div class="lista-mazos" th:unless="${#lists.isEmpty(personales)}">
+        <th:block th:each="mazo : ${personales}">
+            <article th:replace="~{fragments/tarjetas :: tarjetaMazo(${mazo})}"></article>
+        </th:block>
+        </div>
+        <div class="estado-vacio" th:if="${#lists.isEmpty(personales)}">
+        <h3>Todavía no tienes mazos</h3>
+        <p>Crea uno para poder empezar una partida.</p>
+        <a class="boton boton-principal" th:href="@{/mazos/nuevo}">Nuevo mazo</a>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-titulo">
+        <h2>Mazos del ordenador</h2>
+        <p>En cada partida el ordenador usa uno de ellos, elegido al azar.</p>
+        </div>
+        <div class="lista-mazos">
+        <th:block th:each="mazo : ${predefinidos}">
+            <article th:replace="~{fragments/tarjetas :: tarjetaMazo(${mazo})}"></article>
+        </th:block>
+        </div>
+    </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

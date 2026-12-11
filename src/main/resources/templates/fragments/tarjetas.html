@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article class="tablero mazo" th:fragment="tarjetaMazo(mazo)">
+    <div class="mazo-cabecera">
+    <div>
+        <h3 th:text="${mazo.nombre}">Nombre del mazo</h3>
+        <p th:text="|${mazo.cartas.size()} cartas|">8 cartas</p>
+    </div>
+    <span class="etiqueta" th:classappend="${!mazo.predefinido} ? 'etiqueta-oro'"
+            th:text="${mazo.predefinido} ? 'Ordenador' : 'Tuyo'">Tuyo</span>
+    </div>
+
+    <ul class="lomo" aria-hidden="true">
+    <li th:each="c : ${mazo.cartas}"
+        th:class="${'es-' + #strings.toLowerCase(c.tipo.nombre)}" th:title="${c.nombre}"></li>
+    </ul>
+
+    <ul class="recuento-elementos">
+    <li><span class="elemento es-fuego"  th:text="|${mazo.contarTipo('Fuego')} Fuego|">3 Fuego</span></li>
+    <li><span class="elemento es-agua"   th:text="|${mazo.contarTipo('Agua')} Agua|">3 Agua</span></li>
+    <li><span class="elemento es-planta" th:text="|${mazo.contarTipo('Planta')} Planta|">2 Planta</span></li>
+    </ul>
+
+    <div class="coste-mazo">
+    <div class="coste-mazo-texto">
+        <span>Coste</span>
+        <span class="cifra" th:text="|${mazo.costeTotal} / 100|">89 / 100</span>
+    </div>
+    <progress th:value="${mazo.costeTotal}" max="100"></progress>
+    </div>
+
+    <details class="mazo-cartas">
+    <summary>Ver las cartas</summary>
+    <ul>
+        <li th:each="c : ${mazo.cartas}" th:text="|${c.nombre} (${c.tipo.nombre}, coste ${c.coste})|">Carta</li>
+    </ul>
+    </details>
+
+    <div class="mazo-pie">
+    <span class="texto-secundario" th:if="${mazo.predefinido}">Mazo protegido: solo consulta.</span>
+    <th:block th:unless="${mazo.predefinido}">
+        <a class="boton boton-peq" th:href="@{/mazos/{id}/editar(id=${mazo.id})}">Editar</a>
+        <form th:action="@{/mazos/{id}/eliminar(id=${mazo.id})}" method="post"
+            onsubmit="return confirm('¿Seguro que quieres eliminar este mazo?');">
+        <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
+        </form>
+    </th:block>
+    </div>
+</article>
+
+
+<article class="carta" th:fragment="tarjetaCarta(carta)"
+    th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}">
+    <span class="carta-coste"><span class="solo-lectores">Coste </span><span th:text="${carta.coste}">17</span></span>
+    <header class="carta-cabecera">
+    <h3 class="carta-nombre" th:text="${carta.nombre}">Nombre</h3>
+    <span class="elemento" th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}"
+            th:text="${carta.tipo.nombre}">Fuego</span>
+    </header>
+    <div class="carta-imagen">
+    <img th:src="@{${carta.imagen}}" th:alt="${carta.nombre}" loading="lazy">
+    </div>
+    <dl class="carta-atributos">
+    <div class="atributo-ataque"><dt>Ataque</dt><dd th:text="${carta.ataque}">9</dd></div>
+    <div class="atributo-defensa"><dt>Defensa</dt><dd th:text="${carta.defensa}">8</dd></div>
+    </dl>
+</article>
+
+</body>
+</html>

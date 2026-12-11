@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combate · Creature Nexus</title>
+  <link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body class="pantalla-combate">
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+  <div th:replace="~{fragments/comunes :: cabecera('jugar')}"></div>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1 th:text="|Ronda ${partida.rondaActual} de ${partida.rondas}|">Ronda 1 de 5</h1>
+          <p>Elige una carta de tu mano. El ordenador jugará una carta de su mazo.</p>
+        </div>
+      </div>
+
+      <div class="aviso aviso-error" role="alert" th:if="${error}">
+        <strong>Jugada no válida</strong>
+        <p th:text="${error}">Texto del error.</p>
+      </div>
+
+      <section class="tablero marcador-partida" aria-label="Marcador">
+        <div class="contrincante">
+          <strong th:text="${partida.alias}">Alex</strong>
+          <span th:text="${partida.nombreMazoJugador}">Mi mazo</span>
+        </div>
+        <div class="marcador">
+          <span th:text="${partida.victoriasJugador}">0</span>
+          <span aria-hidden="true" class="marcador-separador">–</span>
+          <span th:text="${partida.victoriasRival}">0</span>
+        </div>
+        <div class="contrincante contrincante-derecha">
+          <strong>Ordenador</strong>
+          <span th:text="${partida.nombreMazoRival}">Mazo rival</span>
+        </div>
+        <ol class="rondas" aria-label="Rondas">
+          <li class="ronda" th:each="i : ${#numbers.sequence(1, partida.rondas)}"
+              th:classappend="${partida.claseRonda(i)}" th:text="${i}">1</li>
+        </ol>
+      </section>
+
+      <div class="area-combate" id="zona-juego">
+        <section class="zona zona-mano">
+          <div class="zona-titulo">
+            <h2>Elige tu carta</h2>
+            <p th:text="|${partida.mano.size()} en mano, ${partida.porRepartir.size()} en el mazo, ${partida.descartes.size()} descartadas|">3 en mano</p>
+          </div>
+          <div class="rejilla-mano">
+            <form class="jugada" method="post" th:action="@{/partida/jugar}" th:each="c : ${partida.mano}">
+              <input type="hidden" name="cartaId" th:value="${c.id}">
+              <input type="hidden" name="ronda" th:value="${partida.rondaActual}">
+              <article th:replace="~{fragments/tarjetas :: tarjetaCarta(${c})}"></article>
+              <button class="boton boton-principal boton-ancho" type="submit">Jugar esta carta</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="zona zona-resumen-ronda" th:if="${partida.ultimaRonda != null}"
+          th:with="r=${partida.ultimaRonda}">
+          <div class="zona-titulo">
+            <h2 th:text="|Última ronda · ${r.numero}|">Última ronda · 1</h2>
+            <span class="etiqueta" th:classappend="${r.claseEtiqueta}" th:text="${r.texto}">Ganada</span>
+          </div>
+          <div class="ronda-anterior">
+            <div>
+              <article th:replace="~{fragments/tarjetas :: tarjetaCarta(${r.cartaJugador})}"></article>
+              <p class="dano">Tu carta</p>
+            </div>
+            <span aria-hidden="true" class="versus">VS</span>
+            <div>
+              <article th:replace="~{fragments/tarjetas :: tarjetaCarta(${r.cartaRival})}"></article>
+              <p class="dano">Carta del ordenador</p>
+            </div>
+            <div class="tablero calculo">
+              <h3>Resolución de la ronda</h3>
+              <p th:each="linea : ${r.explicacion}" th:text="${linea}">Explicación</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="partida-pie">
+        <span>Una carta solo puede jugarse una vez. Si abandonas, la partida no se guarda.</span>
+        <form th:action="@{/partida/abandonar}" method="post"
+              onsubmit="return confirm('¿Seguro que quieres abandonar la partida?');">
+          <button class="boton" type="submit">Abandonar partida</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

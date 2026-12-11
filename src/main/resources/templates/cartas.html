@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartas · Creature Nexus</title>
+<link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+<a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+<div th:replace="~{fragments/comunes :: cabecera('cartas')}"></div>
+
+<main id="contenido">
+    <div class="contenedor">
+    <div class="encabezado">
+        <div>
+        <h1>Cartas</h1>
+        <p>Las criaturas disponibles para construir mazos. Solo se pueden editar o eliminar las que no pertenecen a ningún mazo.</p>
+        </div>
+        <div class="encabezado-acciones">
+        <a class="boton boton-principal" th:href="@{/cartas/nueva}">Nueva criatura</a>
+        </div>
+    </div>
+
+    <div class="aviso aviso-exito" role="status" th:if="${mensaje}">
+        <strong th:text="${mensaje}">Criatura guardada</strong>
+    </div>
+    <div class="aviso aviso-error" role="alert" th:if="${error}">
+        <strong>No se ha podido completar la operación</strong>
+        <p th:text="${error}">Texto del error.</p>
+    </div>
+
+    <div class="barra-catalogo">
+        <nav class="filtro" aria-label="Filtrar por elemento">
+        <a th:href="@{/cartas}"
+            th:classappend="${tipo == null} ? 'es-actual'">Todas</a>
+        <a th:href="@{/cartas(tipo='Fuego')}"
+            th:classappend="${tipo == 'Fuego'} ? 'es-actual'"><span class="elemento es-fuego">Fuego</span></a>
+        <a th:href="@{/cartas(tipo='Agua')}"
+            th:classappend="${tipo == 'Agua'} ? 'es-actual'"><span class="elemento es-agua">Agua</span></a>
+        <a th:href="@{/cartas(tipo='Planta')}"
+            th:classappend="${tipo == 'Planta'} ? 'es-actual'"><span class="elemento es-planta">Planta</span></a>
+        </nav>
+        <span class="recuento" th:text="|Mostrando ${#lists.size(cartas)} de ${total} criaturas|">Mostrando 6 de 18 criaturas</span>
+    </div>
+
+    <div class="rejilla-cartas" th:unless="${#lists.isEmpty(cartas)}">
+        <div class="ficha" th:each="carta : ${cartas}">
+        <article class="carta" th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}">
+            <span class="carta-coste"><span class="solo-lectores">Coste </span><span th:text="${carta.coste}">17</span></span>
+            <header class="carta-cabecera">
+            <h3 class="carta-nombre" th:text="${carta.nombre}">Dragón Ígneo</h3>
+            <span class="elemento"
+                    th:classappend="${'es-' + #strings.toLowerCase(carta.tipo.nombre)}"
+                    th:text="${carta.tipo.nombre}">Fuego</span>
+            </header>
+            <div class="carta-imagen">
+            <img th:src="@{${carta.imagen}}" th:alt="${carta.nombre}" loading="lazy">
+            </div>
+            <dl class="carta-atributos">
+            <div class="atributo-ataque"><dt>Ataque</dt><dd th:text="${carta.ataque}">9</dd></div>
+            <div class="atributo-defensa"><dt>Defensa</dt><dd th:text="${carta.defensa}">8</dd></div>
+            </dl>
+        </article>
+
+        <div class="ficha-acciones">
+            <span class="ficha-bloqueo" th:if="${idsEnUso.contains(carta.id)}">🔒 En uso en un mazo</span>
+
+            <th:block th:unless="${idsEnUso.contains(carta.id)}">
+            <a class="boton boton-peq" th:href="@{/cartas/{id}/editar(id=${carta.id})}">Editar</a>
+            <form th:action="@{/cartas/{id}/eliminar(id=${carta.id})}" method="post"
+                    onsubmit="return confirm('¿Seguro que quieres eliminar esta criatura?');">
+                <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
+            </form>
+            </th:block>
+        </div>
+        </div>
+    </div>
+
+    <div class="estado-vacio" th:if="${#lists.isEmpty(cartas)}">
+        <h3>No hay criaturas de este elemento</h3>
+        <p>Elige otro filtro o crea una criatura nueva.</p>
+        <a class="boton boton-principal" th:href="@{/cartas/nueva}">Nueva criatura</a>
+    </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

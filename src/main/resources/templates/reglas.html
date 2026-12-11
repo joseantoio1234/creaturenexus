@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reglas · Creature Nexus</title>
+<link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+<div th:replace="~{fragments/comunes :: cabecera('reglas')}"></div>
+
+<main id="contenido">
+    <div class="contenedor">
+    <div class="encabezado">
+        <div>
+        <h1>Reglas y aclaraciones</h1>
+        <p>Cómo se construye un mazo, cómo se juega y cómo se decide cada ronda.</p>
+        </div>
+    </div>
+
+    <section class="seccion">
+        <div class="seccion-titulo"><h2>Las cartas</h2></div>
+        <div class="tablero">
+        <ul>
+            <li>Cada criatura es de un elemento: <strong>Fuego</strong>, <strong>Agua</strong> o <strong>Planta</strong>.</li>
+            <li>Tiene <strong>ataque</strong> y <strong>defensa</strong> entre 1 y 10.</li>
+            <li>Su <strong>coste</strong> es ataque + defensa.</li>
+            <li>Una criatura que está en algún mazo no se puede editar ni eliminar.</li>
+        </ul>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-titulo"><h2>Un mazo válido</h2></div>
+        <div class="tablero">
+        <ul>
+            <li>Exactamente <strong>8 cartas distintas</strong>.</li>
+            <li>Coste total de <strong>100 puntos como máximo</strong>.</li>
+            <li><strong>Al menos 2 criaturas</strong> de Fuego, de Agua y de Planta.</li>
+            <li>Los mazos del ordenador se pueden consultar, pero no modificar ni eliminar.</li>
+        </ul>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-titulo"><h2>La partida</h2></div>
+        <div class="tablero">
+        <ol>
+            <li>Escribes un alias, eliges uno de tus mazos y una partida de 3, 5 o 7 rondas.</li>
+            <li>El ordenador juega con uno de sus tres mazos, elegido al azar.</li>
+            <li>Recibes una mano de 3 cartas al azar de tu mazo.</li>
+            <li>En cada ronda eliges una carta de tu mano. El ordenador saca al azar una carta de su mazo que no haya usado.</li>
+            <li>Las cartas jugadas se descartan y tu mano se repone con otra carta de tu mazo.</li>
+            <li>Al terminar, gana quien haya ganado más rondas. Si ganáis las mismas, es empate. Las rondas empatadas no suman para nadie.</li>
+            <li>Si abandonas la partida, no se guarda en el historial.</li>
+        </ol>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-titulo"><h2>Cómo se resuelve una ronda</h2></div>
+        <div class="resumen-reglas">
+        <div class="tablero">
+            <h3>1. Ventaja de elemento</h3>
+            <p><strong>Fuego</strong> gana a <strong>Planta</strong>, <strong>Planta</strong> gana a <strong>Agua</strong>
+            y <strong>Agua</strong> gana a <strong>Fuego</strong>.</p>
+            <p>La criatura con ventaja suma <strong>+3 a su ataque</strong>. Si son del mismo elemento, nadie tiene ventaja.</p>
+        </div>
+        <div class="tablero">
+            <h3>2. Margen de cada criatura</h3>
+            <p><strong>Margen = ataque (+3 si tiene ventaja) − defensa de la criatura rival</strong></p>
+            <p>Gana la ronda la criatura con <strong>mayor margen</strong>. Si los dos márgenes son iguales, la ronda es <strong>empate</strong>.</p>
+        </div>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-titulo"><h2>Ejemplos</h2></div>
+        <div class="resumen-reglas">
+        <div class="tablero">
+            <h3>Dragón Ígneo contra Ent Ancestral</h3>
+            <p>Dragón Ígneo (Fuego, 9/8) tiene ventaja sobre Ent Ancestral (Planta, 4/10).</p>
+            <ul>
+            <li>Dragón: 9 + 3 − 10 = <strong>2</strong></li>
+            <li>Ent: 4 − 8 = <strong>−4</strong></li>
+            </ul>
+            <p>Gana <strong>Dragón Ígneo</strong>.</p>
+        </div>
+        <div class="tablero">
+            <h3>Leviatán Azul contra Dragón Ígneo</h3>
+            <p>Leviatán Azul (Agua, 9/7) tiene ventaja sobre Dragón Ígneo (Fuego, 9/8).</p>
+            <ul>
+            <li>Leviatán: 9 + 3 − 8 = <strong>4</strong></li>
+            <li>Dragón: 9 − 7 = <strong>2</strong></li>
+            </ul>
+            <p>Gana <strong>Leviatán Azul</strong>.</p>
+        </div>
+        </div>
+    </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>

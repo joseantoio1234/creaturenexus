@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultado · Creature Nexus</title>
+  <link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
+</head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+  <div th:replace="~{fragments/comunes :: cabecera('jugar')}"></div>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <section class="tablero resultado"
+              th:classappend="${'resultado-' + #strings.toLowerCase(partida.resultadoFinal)}">
+        <h1 class="resultado-banda" th:switch="${partida.resultadoFinal}">
+          <span th:case="'VICTORIA'">¡Victoria!</span>
+          <span th:case="'DERROTA'">Derrota</span>
+          <span th:case="*">Empate</span>
+        </h1>
+        <p th:text="|${partida.alias} gana ${partida.victoriasJugador} rondas y el ordenador ${partida.victoriasRival}. La partida de ${partida.rondas} rondas ha terminado y se ha guardado en el historial.|">Texto</p>
+
+        <div class="marcador-final">
+          <div><span th:text="${partida.alias}">Alex</span><strong th:text="${partida.victoriasJugador}">3</strong></div>
+          <strong class="marcador-separador" aria-hidden="true">–</strong>
+          <div><span>Ordenador</span><strong th:text="${partida.victoriasRival}">1</strong></div>
+        </div>
+
+        <dl class="datos">
+          <dt>Tipo de partida</dt><dd th:text="|${partida.nombreTipo} · ${partida.rondas} rondas|">Normal · 5 rondas</dd>
+          <dt>Rondas empatadas</dt><dd th:text="${partida.empates}">0</dd>
+          <dt>Tu mazo</dt><dd th:text="${partida.nombreMazoJugador}">Mi mazo</dd>
+          <dt>Mazo rival</dt><dd th:text="${partida.nombreMazoRival}">Mazo rival</dd>
+        </dl>
+
+        <div class="tablero calculo" th:if="${partida.ultimaRonda != null}" style="text-align:left;margin-top:16px;">
+          <h3 th:text="|Última ronda (${partida.ultimaRonda.numero}): ${partida.ultimaRonda.cartaJugador.nombre} contra ${partida.ultimaRonda.cartaRival.nombre}|">Última ronda</h3>
+          <p th:each="linea : ${partida.ultimaRonda.explicacion}" th:text="${linea}">Explicación</p>
+        </div>
+
+        <div class="resultado-acciones">
+          <a class="boton boton-principal" th:href="@{/partida/nueva}">Jugar otra vez</a>
+          <a class="boton" th:href="@{/historial}">Ver historial</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/comunes :: pie}"></div>
+</body>
+</html>
